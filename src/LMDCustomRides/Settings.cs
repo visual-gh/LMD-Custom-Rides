@@ -22,6 +22,7 @@ internal static class Settings
 {
     private static MelonPreferences_Category _category;
 
+    public static MelonPreferences_Entry<bool> Enabled { get; private set; }
     public static MelonPreferences_Entry<bool> Mirrored { get; private set; }
     public static MelonPreferences_Entry<Obstacles> Obstacles { get; private set; }
     public static MelonPreferences_Entry<bool> ChangedCheckpoints { get; private set; }
@@ -73,6 +74,13 @@ internal static class Settings
             "Playlist runs are speedruns: one attempt timed from the first input to the last finish line (crashes included), no result screens, the run clock in the HUD; the Playlists page shows the speedrun PB. Off: result screens after each ride (Restart Run rides it again), and the page shows the sum of the rides' best times.");
         ModPlaylistsWritten = _category.CreateEntry("ModPlaylistsWritten", false, "Mod playlists written",
             "The mod's own playlists were written to the Playlists folder once (deleted ones stay gone).");
+        // The mod's settings are on its own pages: the Mod Menu shows only the switch.
+        foreach (var entry in _category.Entries)
+        {
+            entry.IsHidden = true;
+        }
+
+        Enabled = _category.CreateEntry("Enabled", true, description: "The Custom Rides tab in the game menu, from the next time the menu loads.");
         Clamp();
         _category.SaveToFile(false);
     }

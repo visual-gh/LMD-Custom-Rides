@@ -78,7 +78,7 @@ internal static class CustomTab
         private static void Prefix(GameMenu __instance)
         {
             var prefabs = __instance.m_subMenuPrefabs;
-            if (prefabs == null || prefabs.Count == 0)
+            if (!Settings.Enabled.Value || prefabs == null || prefabs.Count == 0)
             {
                 return;
             }
