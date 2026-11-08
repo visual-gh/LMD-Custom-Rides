@@ -295,8 +295,6 @@ internal abstract class Row
     internal Func<bool> IsLit { get; private set; }
 
     private string _labelKey;
-    private string _key;
-    private string _hintKey;
     private KeyLabel _keyed;
     private TextMeshProUGUI _keyedText;
     private Func<bool> _mixed;
@@ -309,8 +307,6 @@ internal abstract class Row
     /// </summary>
     public Row WithKey(string key, GameAction padAction, string hintKey)
     {
-        _key = key;
-        _hintKey = hintKey;
         if (Label == null)
         {
             return this;
@@ -331,7 +327,7 @@ internal abstract class Row
         _keyedText.alignment = TextAlignmentOptions.MidlineLeft;
         _keyedText.enableAutoSizing = false;
         _keyedText.enableWordWrapping = false;
-        _keyed = new KeyLabel(_keyedText, padAction);
+        _keyed = new KeyLabel(_keyedText, padAction, key);
         _keyed.SetText(hintKey);
         Label.enabled = false;
         return this;
@@ -342,14 +338,7 @@ internal abstract class Row
     {
         _keyedText.fontSize = Label.fontSize;
         _keyedText.color = Label.color;
-        if (GameInput.UsingGamepad)
-        {
-            _keyed.Apply();
-        }
-        else
-        {
-            UiTools.SetText(_keyedText, string.Format(Texts.Get(_hintKey), $"<color={Tokens.OrangeHex}>[{_key}]</color>"));
-        }
+        _keyed.Apply();
     }
     /// <summary>While true the row stands for several rides that differ: a value shows "Mixed", a checkbox a dash.</summary>
     public Row MixedWhen(Func<bool> mixed)
