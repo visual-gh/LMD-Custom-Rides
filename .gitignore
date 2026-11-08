@@ -1,0 +1,19 @@
+# Decompiled game code and symbol dumps: for local reference only, never publish
+reference/
+
+# Dev-only: the recon mod (dumps the game's code), test scripts with local paths, internal notes
+tools/
+dev-notes/
+
+# Build output (the release zip goes up as a release asset, not in the repo)
+bin/
+obj/
+dist/
+*.user
+.vs/
+
+# Local backups of user data and old files
+backups/
+
+# Full-size screenshots behind docs/*.jpg
+docs/NEW/
