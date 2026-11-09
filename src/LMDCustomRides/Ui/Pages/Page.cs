@@ -209,6 +209,12 @@ internal abstract class Page
 
     public void LateUpdate()
     {
+        // Nothing to paint while the page is hidden (it was 0.3 ms a frame in a ride, measured).
+        if (!_wasShown)
+        {
+            return;
+        }
+
         foreach (var list in _lists)
         {
             list.LateUpdate();
