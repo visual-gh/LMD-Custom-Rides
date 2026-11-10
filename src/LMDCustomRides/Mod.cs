@@ -30,6 +30,7 @@ public class Mod : MelonMod
         Texts.Update();
         CustomSession.Update();
         SuperBike.Update();
+        SuperBikeLight.Update();
         Fade.Update();
         TextField.Tick();
         PlaylistRunner.Update();
