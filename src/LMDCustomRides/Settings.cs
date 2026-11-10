@@ -23,6 +23,18 @@ internal static class Settings
     private static MelonPreferences_Category _category;
 
     public static MelonPreferences_Entry<bool> Enabled { get; private set; }
+
+    public static MelonPreferences_Entry<string> EnabledLocked { get; private set; }
+
+    /// <summary>Per frame: what LMD Mod Menu says under the switch, while a custom ride holds it on.</summary>
+    public static void UpdateLock()
+    {
+        var reason = Game.CustomSession.Active || Game.PlaylistRunner.Running ? "Custom Rides stays on during a custom ride. Turn it off from the main menu (needs a restart)." : "";
+        if (EnabledLocked.Value != reason)
+        {
+            EnabledLocked.Value = reason;
+        }
+    }
     public static MelonPreferences_Entry<bool> Mirrored { get; private set; }
     public static MelonPreferences_Entry<Obstacles> Obstacles { get; private set; }
     public static MelonPreferences_Entry<bool> ChangedCheckpoints { get; private set; }
@@ -80,7 +92,19 @@ internal static class Settings
             entry.IsHidden = true;
         }
 
-        Enabled = _category.CreateEntry("Enabled", true, description: "The Custom Rides tab in the game menu, from the next time the menu loads.");
+        Enabled = _category.CreateEntry("Enabled", true, description: "The Custom Rides tab in the game menu. Needs a restart: the game builds its menu once. Can't be turned off during a custom ride or playlist.");
+
+        EnabledLocked = _category.CreateEntry("EnabledLocked", "", description: "Why the switch stays on just now, for LMD Mod Menu. Not a setting.", is_hidden: true);
+
+        // Off in the middle of a custom ride would leave it running with the tab it came from switched off: refused, the switch goes back on.
+        Enabled.OnEntryValueChanged.Subscribe((_, on) =>
+        {
+            if (!on && (Game.CustomSession.Active || Game.PlaylistRunner.Running))
+            {
+                Mod.Log.Msg("Custom Rides stays on during a custom ride: turn it off from the main menu.");
+                Enabled.Value = true;
+            }
+        });
         Clamp();
         _category.SaveToFile(false);
     }

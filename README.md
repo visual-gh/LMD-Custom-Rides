@@ -99,6 +99,7 @@ Ctrl+C on New Ride copies the ride, and Ctrl+V sets New Ride up from a code. Ctr
 - DLC trails need their DLC: Eldfjall Island, and the free fifth trails of each mountain.
 - Your setup, playlists and times stay on your PC, in the game's `UserData` folder.
 - The Super Bike's headlight stays on its handlebars (in the base game it trails them a frame behind, a jitter at night).
+- With LMD Mod Menu, the tab can be switched off under Options → Mods → Custom Rides. It goes at the next start, and the switch stays on during a custom ride or playlist.
 - Problems: the log is `MelonLoader\Latest.log`, this mod's lines start with `[LMD_Custom_Rides]`.
 
 <br>
