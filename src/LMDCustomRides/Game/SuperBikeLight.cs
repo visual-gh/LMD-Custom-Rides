@@ -9,12 +9,20 @@ namespace LMDCustomRides.Game;
 /// late update turns the bars. So the light trails the bars by an update while riding, up to 28 cm off them at night on Graterhorn (measured),
 /// and steps against the picture at 240 Hz. A base-game fault of this bike: no other bike's front light hangs on the bars this way. Here the
 /// constraint is switched off and the light is put on the bars right before each render, after every late update, from the constraint's own offsets.
+/// Its spot light also cast the shadows of what sits within a metre of it (bars, cables, hands) into its own beam: thin dark bands that flicked
+/// through it while riding (frame strips). Its shadows now start past them, at <see cref="ShadowsFrom"/>; the trail ahead still casts.
 /// </summary>
 internal static class SuperBikeLight
 {
     private const string LightName = "polySurface2";
     private const string BarsName = "handlebar_BindJNT";
     private const float LookEvery = 1f;
+
+    /// <summary>Metres from the light where its shadows start (the game has 0.3). 0.6 still showed the cables' lines; 1.1 was clean in 96 frames.</summary>
+    private const float ShadowsFrom = 1.1f;
+
+    private static Light _spot;
+    private static float _spotNear;
 
     private static Camera.CameraCallback _hook;
     private static ParentConstraint _constraint;
@@ -90,13 +98,20 @@ internal static class SuperBikeLight
             // Where the constraint had it against where this puts it: the two agree, or the offsets aren't read the way the constraint uses them.
             var off = (Place(false) - _light.position).magnitude;
             constraint.constraintActive = false;
+            _spot = _light.GetComponentsInChildren<Light>(true).FirstOrDefault(l => l.name == "Spot Light");
+            if (_spot != null)
+            {
+                _spotNear = _spot.shadowNearPlane;
+                _spot.shadowNearPlane = Mathf.Max(_spotNear, ShadowsFrom);
+            }
+
             if (_hook == null)
             {
                 _hook = DelegateSupport.ConvertDelegate<Camera.CameraCallback>(new Action<Camera>(PreCull));
                 Camera.onPreCull = Il2CppSystem.Delegate.Combine(Camera.onPreCull, _hook).Cast<Camera.CameraCallback>();
             }
 
-            Mod.Log.Msg(FormattableString.Invariant($"Super Bike headlight: placed on the bars before each render ({off * 100f:0.0} cm from the constraint's place)"));
+            Mod.Log.Msg(FormattableString.Invariant($"Super Bike headlight: placed on the bars before each render ({off * 100f:0.0} cm from the constraint's place), its shadows from {ShadowsFrom} m"));
             return;
         }
     }
@@ -137,6 +152,13 @@ internal static class SuperBikeLight
         {
             _constraint.constraintActive = true;
         }
+
+        if (_spot != null)
+        {
+            _spot.shadowNearPlane = _spotNear;
+        }
+
+        _spot = null;
 
         _constraint = null;
         _light = null;
