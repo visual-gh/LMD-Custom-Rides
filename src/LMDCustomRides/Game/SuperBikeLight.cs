@@ -33,6 +33,7 @@ internal static class SuperBikeLight
     private static float _lookedAt = float.NegativeInfinity;
     private static int _placedFrame = -1;
     private static bool _failed;
+    private static bool _logged;
 
     /// <summary>Per frame: finds the light once per bike (a look a second while there is none), lets go when the Super Bike isn't ridden.</summary>
     public static void Update()
@@ -95,8 +96,6 @@ internal static class SuperBikeLight
             _offset = constraint.GetTranslationOffset(0);
             _turn = Quaternion.Euler(constraint.GetRotationOffset(0));
 
-            // Where the constraint had it against where this puts it: the two agree, or the offsets aren't read the way the constraint uses them.
-            var off = (Place(false) - _light.position).magnitude;
             constraint.constraintActive = false;
             _spot = _light.GetComponentsInChildren<Light>(true).FirstOrDefault(l => l.name == "Spot Light");
             if (_spot != null)
@@ -111,7 +110,12 @@ internal static class SuperBikeLight
                 Camera.onPreCull = Il2CppSystem.Delegate.Combine(Camera.onPreCull, _hook).Cast<Camera.CameraCallback>();
             }
 
-            Mod.Log.Msg(FormattableString.Invariant($"Super Bike headlight: placed on the bars before each render ({off * 100f:0.0} cm from the constraint's place), its shadows from {ShadowsFrom} m"));
+            // Once: every Super Bike on screen gets it, the menu's preview bikes too (three lines on the way into a ride).
+            if (!_logged)
+            {
+                _logged = true;
+                Mod.Log.Msg(FormattableString.Invariant($"Super Bike headlight: placed on the bars before each render, its shadows from {ShadowsFrom} m"));
+            }
             return;
         }
     }
