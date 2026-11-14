@@ -6,6 +6,8 @@ Any trail, any Daily Rides modifier, and playlists to ride for best times or as 
 
 Custom rides never reach the leaderboards, challenges or unlocks, and your Mountains tab stays as you left it. Keyboard, mouse and gamepad all work.
 
+Custom Rides is one of the LMD mods: [LMD Reloaded](https://github.com/visual-gh/LMD-Reloaded) installs them all and keeps them up to date.
+
 [New Ride](#new-ride) · [Playlists](#playlists) · [Install](#install) · [Times](#times) · [Ride codes](#ride-codes) · [Notes](#notes)
 
 <br>
@@ -66,10 +68,18 @@ Six playlists come with the mod: all 16 trails, and one per mountain, on the Sup
 
 ## Install
 
-1. Open the game folder (Steam: right-click the game → Manage → Browse local files).
-2. Download `MelonLoader.x64.zip` (0.7) from the [MelonLoader releases](https://github.com/LavaGang/MelonLoader/releases) and extract it into the game folder. Use the zip, not the installer: the installer can pick the wrong build for this game. Start the game once, then quit.
-3. Extract the LMD Custom Rides zip from the releases page into the game folder.
-4. Start the game: **Custom Rides** is in the top bar, next to Daily Rides.
+**The easy way:** [LMD Reloaded](https://github.com/visual-gh/LMD-Reloaded/releases/latest) sets up MelonLoader and every LMD mod in one go, on Windows, Linux and Steam Deck. Run it again to update.
+
+**By hand,** on Windows:
+
+1. Open the game folder: in Steam, right-click the game → Manage → Browse local files.
+2. Download `MelonLoader.x64.zip` (0.7) from [MelonLoader's releases](https://github.com/LavaGang/MelonLoader/releases) and extract it there. Take the zip, not the installer: the installer can pick the wrong build for this game.
+3. Download the zip from this mod's [releases page](https://github.com/visual-gh/LMD-Custom-Rides/releases/latest) and extract it there too.
+4. Start the game. The first start takes a few minutes while MelonLoader sets itself up.
+
+MelonLoader runs on .NET 6. If the mods don't load, install the [.NET 6 Runtime](https://dotnet.microsoft.com/download/dotnet/6.0) (x64). To remove the mod, delete `Mods\LMDCustomRides.dll`: your setup, playlists and times stay in `UserData`.
+
+**Custom Rides** is then in the top bar, next to Daily Rides.
 
 <br>
 
@@ -100,7 +110,13 @@ Ctrl+C on New Ride copies the ride, and Ctrl+V sets New Ride up from a code. Ctr
 - Your setup, playlists and times stay on your PC, in the game's `UserData` folder.
 - The Super Bike's headlight stays on its handlebars (in the base game it trails them a frame behind, a jitter at night).
 - With LMD Mod Menu, the tab can be switched off under Options → Mods → Custom Rides. It goes at the next start, and the switch stays on during a custom ride or playlist.
-- Problems: the log is `MelonLoader\Latest.log`, this mod's lines start with `[LMD_Custom_Rides]`.
+
+<br>
+
+## If something's wrong
+
+- The log is `MelonLoader\Latest.log`, and this mod's lines start with `[LMD_Custom_Rides]`. Attach them to an [issue](https://github.com/visual-gh/LMD-Custom-Rides/issues).
+- If the game hangs when you quit, add `--quitfix` to its launch options in Steam.
 
 <br>
 
@@ -112,7 +128,7 @@ You need the game with MelonLoader (started once) and a .NET SDK 6 or newer. `.\
 
 ## Credits
 
-- **Megagon Industries** for the game.
+- **Megagon Industries** for Lonely Mountains: Downhill.
 - **LavaGang** for [MelonLoader](https://github.com/LavaGang/MelonLoader).
 
 <br>
