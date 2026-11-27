@@ -300,6 +300,12 @@ internal static class PlaylistRunner
     /// </summary>
     public static void RideFinished(long gameMs)
     {
+        // Explorer: New Ride's alone (never a run's), and its time counts nowhere.
+        if (CustomSession.Explorer)
+        {
+            return;
+        }
+
         var ms = gameMs > 0 ? gameMs
             : State == RunState.InControl ? Clock.RideMs
             : _single && State == RunState.Idle ? _singleClock.RideMs

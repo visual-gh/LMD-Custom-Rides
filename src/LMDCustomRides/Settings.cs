@@ -10,11 +10,15 @@ internal enum Obstacles
     Many,
 }
 
-/// <summary>The daily rides' two modes: Normal, and Free Rider (the game's "one life" mode).</summary>
+/// <summary>
+/// The daily rides' two modes: Normal, and Free Rider (the game's "one life" mode). Explorer is New Ride's alone: a Normal
+/// ride without the clock, whose times count nowhere. A ride code never holds it, so it never reaches a playlist.
+/// </summary>
 internal enum RideMode
 {
     Normal,
     FreeRider,
+    Explorer,
 }
 
 /// <summary>The custom ride setup (modifiers, mode, layout), kept in UserData\LMDCustomRides.cfg between sessions.</summary>
@@ -66,7 +70,7 @@ internal static class Settings
             "The checkpoints take other paths down the mountain, picked by the layout.");
         UnlimitedSprinting = _category.CreateEntry("UnlimitedSprinting", false, "Unlimited Sprinting", "Sprinting never runs out.");
         BetterFlyingControl = _category.CreateEntry("BetterFlyingControl", false, "Better Flying Control", "More control over the bike in the air.");
-        Mode = _category.CreateEntry("Mode", RideMode.Normal, "Mode", "Normal, or FreeRider (one life, like the Free Rider challenges).");
+        Mode = _category.CreateEntry("Mode", RideMode.Normal, "Mode", "Normal, FreeRider (one life, like the Free Rider challenges), or Explorer (no clock, no times kept; New Ride only).");
         ObstacleLayout = _category.CreateEntry("ObstacleLayout", 1, "Obstacle layout",
             "Where the extra obstacles stand (1 - 999); the same number gives the same obstacles on a trail. 0 means the Seed below, from a ride code.");
         CheckpointRoute = _category.CreateEntry("CheckpointRoute", 1, "Checkpoint route",

@@ -23,8 +23,9 @@ internal sealed class NewRidePage : Page
     private Playlist _editPlaylist;
     private int _editIndex;
     private string _editOriginal;
-    // (Changed Checkpoints and its route apart: a Free Rider code leaves them out, while the setup keeps them for Normal.)
-    private (RideCode Code, int Seed, string Path, int Layout, int Route, int Bike, bool Checkpoints) _ownSetup;
+    // (Changed Checkpoints and its route apart: a Free Rider code leaves them out, while the setup keeps them for Normal. The mode
+    // too: a code has no Explorer.)
+    private (RideCode Code, int Seed, string Path, int Layout, int Route, int Bike, bool Checkpoints, RideMode Mode) _ownSetup;
 
     // Editing all rides: the fields the player changed (only those go into every ride).
     private readonly HashSet<RideField> _changed = new();
@@ -93,7 +94,9 @@ internal sealed class NewRidePage : Page
                 Touch(RideField.TimeOfDay);
             })
             .MixedWhen(() => Mixed(RideField.TimeOfDay));
-        List.Choice("LMDMOD_MODE", () => new[] { "GENERIC_MODE_NORMAL", "GENERIC_MODE_ONELIFE" },
+        // Explorer only for New Ride's own ride: a playlist ride is a ride code, which has no Explorer.
+        List.Choice("LMDMOD_MODE", () => EditingRide ? new[] { "GENERIC_MODE_NORMAL", "GENERIC_MODE_ONELIFE" }
+                : new[] { "GENERIC_MODE_NORMAL", "GENERIC_MODE_ONELIFE", ExplorerKey },
             () => (int)Settings.Mode.Value,
             v =>
             {
@@ -159,8 +162,14 @@ internal sealed class NewRidePage : Page
             .WithIcon(() => Icon(Loadout.BetterFlyingControlId), () => Settings.BetterFlyingControl.Value);
 
         _toggle = Hints.Add(ToggleAction, "LMDMOD_HINT_TOGGLE").When(() => List.Selected is CheckboxRow);
-        _add = Hints.Add(AddAction, "LMDMOD_HINT_ADDTOPLAYLIST").When(() => !EditingAll);
+        _add = Hints.Add(AddAction, "LMDMOD_HINT_ADDTOPLAYLIST").When(() => CanAdd);
     }
+
+    /// <summary>The game's own "Explorer" (its challenge category with no time pressure).</summary>
+    private const string ExplorerKey = "GENERIC_CATEGORY_BASIC";
+
+    /// <summary>An Explorer ride has no time to put in a playlist: it stays on New Ride.</summary>
+    private bool CanAdd => !EditingAll && Settings.Mode.Value != RideMode.Explorer;
 
     private HintBar.Hint _toggle;
     private HintBar.Hint _add;
@@ -303,7 +312,7 @@ internal sealed class NewRidePage : Page
     {
         SaveIfDirty(true);
         _ownSetup = (CurrentCode(), Settings.Seed.Value, Settings.Path.Value, Settings.ObstacleLayout.Value, Settings.CheckpointRoute.Value,
-            Settings.Bike.Value, Settings.ChangedCheckpoints.Value);
+            Settings.Bike.Value, Settings.ChangedCheckpoints.Value, Settings.Mode.Value);
         CustomRides.Apply(code);
         Settings.Bike.Value = code.Bike * 1000;
         _editPlaylist = playlist;
@@ -362,6 +371,7 @@ internal sealed class NewRidePage : Page
         Settings.CheckpointRoute.Value = _ownSetup.Route;
         Settings.Bike.Value = _ownSetup.Bike;
         Settings.ChangedCheckpoints.Value = _ownSetup.Checkpoints;
+        Settings.Mode.Value = _ownSetup.Mode;
         Settings.Save();
         RefreshRows();
         if (back)
@@ -400,7 +410,7 @@ internal sealed class NewRidePage : Page
         {
             List.Activate();
         }
-        else if (GameInput.Pressed(AddAction) && !EditingAll)
+        else if (GameInput.Pressed(AddAction) && CanAdd)
         {
             AddToPlaylist();
         }
@@ -496,7 +506,7 @@ internal sealed class NewRidePage : Page
         {
             Route = GameState.ActiveRoute ?? "",
             Night = GameState.TimeOfDay == 2,
-            Mode = Settings.Mode.Value,
+            Mode = Settings.Mode.Value == RideMode.Explorer ? RideMode.Normal : Settings.Mode.Value,
             Bike = bike is >= 1 and <= 7 ? bike : 1,
             Seed = seed,
             Path = path,

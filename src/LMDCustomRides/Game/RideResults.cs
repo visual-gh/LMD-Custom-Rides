@@ -10,6 +10,7 @@ namespace LMDCustomRides.Game;
 /// becomes "+/-": each section's difference to its best before this ride, as the HUD showed it, and the total's to the
 /// ride's best. The game's own differences next to the times (against the normal trail) are cleared, and there is no
 /// Leaderboards button. During a playlist pass Continue reads "Next Ride (2/16)", or "Run Results" after the last ride.
+/// After an Explorer ride the screen has no times at all: only the crashes.
 /// </summary>
 internal static class RideResults
 {
@@ -40,6 +41,8 @@ internal static class RideResults
     {
         if (!CustomSession.Active)
         {
+            ShowTimeTable();
+
             // The normal game's result screen as it was (it writes its rows itself).
             if (_changed)
             {
@@ -80,6 +83,7 @@ internal static class RideResults
 
         if (!_screen.gameObject.activeInHierarchy)
         {
+            ShowTimeTable();
             return;
         }
 
@@ -91,6 +95,14 @@ internal static class RideResults
         }
 
         Fill(_total, RideHud.TotalDelta);
+        if (CustomSession.Explorer)
+        {
+            HideTimeTable();
+        }
+        else
+        {
+            ShowTimeTable();
+        }
         HideControl(_screen.m_leaderboardButton);
         RelabelContinue(PlaylistRunner.Running);
     }
@@ -211,6 +223,30 @@ internal static class RideResults
         {
             o.SetActive(false);
         }
+    }
+
+    // The time table's rows an Explorer ride hid (its column headings, the sections, the total): the crashes stay.
+    private static readonly List<GameObject> TimeTable = new();
+
+    private static void HideTimeTable()
+    {
+        var rows = Rows.Append(_total).Select(r => r?.Rank?.transform.parent).Append(_header?.transform.parent);
+        foreach (var row in rows.Where(r => r != null && r.gameObject.activeSelf))
+        {
+            row.gameObject.SetActive(false);
+            TimeTable.Add(row.gameObject);
+        }
+    }
+
+    /// <summary>Back as soon as the screen closes: the game sets its rows for the next ride's sections itself, and must find them as it left them.</summary>
+    private static void ShowTimeTable()
+    {
+        foreach (var o in TimeTable.Where(o => o != null))
+        {
+            o.SetActive(true);
+        }
+
+        TimeTable.Clear();
     }
 
     /// <summary>Hides one of the game's controls, to put back for the normal game.</summary>

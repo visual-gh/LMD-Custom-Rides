@@ -50,16 +50,36 @@ internal static class RideHud
         }
     }
 
-    /// <summary>Keeps the time panels in (after the first seconds: the game's camera fly-over and modifiers intro).</summary>
+    /// <summary>Keeps the time panels in (after the first seconds: the game's camera fly-over and modifiers intro). In Explorer they stay out: no clock.</summary>
     public static void LateUpdate()
     {
-        if (!CustomSession.Active || Screen == null || !_live.gameObject.activeInHierarchy || Time.unscaledTime - RideSetup.RouteStartedAt < 5f)
+        if (!CustomSession.Active || Screen == null || !_live.gameObject.activeInHierarchy)
+        {
+            return;
+        }
+
+        if (CustomSession.Explorer)
+        {
+            Hide(_live);
+            Hide(_overall);
+            return;
+        }
+
+        if (Time.unscaledTime - RideSetup.RouteStartedAt < 5f)
         {
             return;
         }
 
         Show(_live);
         Show(_overall);
+    }
+
+    private static void Hide(CanvasGroup panel)
+    {
+        if (panel != null && panel.alpha != 0f)
+        {
+            panel.alpha = 0f;
+        }
     }
 
     private static void Show(CanvasGroup panel)
@@ -85,7 +105,7 @@ internal static class RideHud
             return;
         }
 
-        var best = Records.SectionPassed(CustomSession.Ride, section, ms);
+        var best = CustomSession.Explorer ? 0 : Records.SectionPassed(CustomSession.Ride, section, ms);
         while (Deltas.Count <= section)
         {
             Deltas.Add(null);
@@ -101,7 +121,7 @@ internal static class RideHud
     /// <summary>A custom ride crossed its finish line in this time: its difference to the ride's best before it.</summary>
     public static void Finished(long totalMs)
     {
-        var best = CustomSession.Active ? Records.RideBest(CustomSession.Ride) : null;
+        var best = CustomSession.Active && !CustomSession.Explorer ? Records.RideBest(CustomSession.Ride) : null;
         TotalDelta = best is > 0 && totalMs > 0 ? (totalMs - best.Value) / 1000f : null;
     }
 
@@ -124,7 +144,7 @@ internal static class RideHud
                 return true;
             }
 
-            var best = CustomSession.Active ? Records.SectionBest(CustomSession.Ride, __0) : 0;
+            var best = CustomSession.Active && !CustomSession.Explorer ? Records.SectionBest(CustomSession.Ride, __0) : 0;
             _hasBest = best > 0;
             __1?.Invoke(_hasBest ? best / 1000f : NoTime);
             return false;
@@ -262,6 +282,30 @@ internal static class RideHud
                 _ => null,
             } : null;
             separator?.SetActive(shown.Count > 0);
+        }
+    }
+
+    /// <summary>
+    /// The time a checkpoint line writes beside itself in the world, the section's as it is passed: none in Explorer. Both of the
+    /// game's methods that write a time there (found by their calls: the run tracker's section time, and the game clock) are covered.
+    /// </summary>
+    [HarmonyPatch]
+    private static class CheckpointTime
+    {
+        private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(Il2CppMegagon.Downhill.UI.CheckpointDisplay), nameof(Il2CppMegagon.Downhill.UI.CheckpointDisplay.Method_Private_Void_PDM_0));
+            yield return AccessTools.Method(typeof(Il2CppMegagon.Downhill.UI.CheckpointDisplay), nameof(Il2CppMegagon.Downhill.UI.CheckpointDisplay.Method_Public_Virtual_Final_New_Void_3));
+        }
+
+        // The game writes the time with SetText(StringBuilder), which the text property never sees (it read "" with "1:32.15" on
+        // screen): SetText(string) replaces what is drawn, every time.
+        private static void Postfix(Il2CppMegagon.Downhill.UI.CheckpointDisplay __instance)
+        {
+            if (CustomSession.Explorer && __instance.field_Private_TextMeshPro_0 is { } text)
+            {
+                text.SetText("");
+            }
         }
     }
 

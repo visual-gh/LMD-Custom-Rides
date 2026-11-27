@@ -26,6 +26,8 @@ Custom Rides is one of the LMD mods: [LMD Reloaded](https://github.com/visual-gh
 
 Pick a trail, a bike (the Super Bike too), day or night, Normal or Free Rider, and any mix of the Daily Rides' modifiers. Press **Enter** to ride, or **T** to add the ride to a playlist.
 
+**Explorer** is a third mode, for riding without the clock: no time on screen or at the checkpoints, none on the result screen, and no best times kept. It stays on New Ride: an Explorer ride can't go into a playlist.
+
 Obstacle layouts and checkpoint routes are numbered from 1 to 999, and a number is the same ride on every PC. Hold Left or Right to run through them.
 
 | Gamepad | Keyboard | |

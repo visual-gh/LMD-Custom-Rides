@@ -21,6 +21,9 @@ internal static class CustomSession
 
     public static RideMode Mode => Override?.Mode ?? Settings.Mode.Value;
 
+    /// <summary>New Ride's ride in Explorer: no clock on screen, and no time kept anywhere (bests, playlists).</summary>
+    public static bool Explorer => Active && Mode == RideMode.Explorer;
+
     /// <summary>The ride being ridden (or about to be): the playlist ride's code, or New Ride's.</summary>
     public static RideCode Ride => Override ?? Ui.Pages.NewRidePage.CurrentCode();
 
@@ -242,7 +245,7 @@ internal static class CustomSession
         }
     }
 
-    /// <summary>Sets the game mode (Normal or Free Rider) the custom ride uses.</summary>
+    /// <summary>Sets the game mode (Normal or Free Rider) the custom ride uses. Explorer rides the game's Normal.</summary>
     public static void ApplyMode()
     {
         if (!Active)
