@@ -162,11 +162,13 @@ internal sealed class HintBar
         _aligned = true;
     }
 
-    /// <summary>Per frame: fades in and out with the bottom bar while its screen is the current one.</summary>
+    /// <summary>
+    /// Per frame: fades in and out with the bottom bar while its screen is the current one. With no hint or message to
+    /// show, its background fades too: left on its own, it was a dark smudge where a hidden hint had been.
+    /// </summary>
     public void Update(bool shown)
     {
         Align();
-        _group.alpha = shown ? BottomBar.Alpha : Mathf.MoveTowards(_group.alpha, 0f, Time.unscaledDeltaTime / FadeOut);
         var messaging = Time.unscaledTime < _messageUntil;
         Show(_message.gameObject, messaging);
         if (messaging)
@@ -175,11 +177,16 @@ internal sealed class HintBar
         }
 
         var gamepad = GameInput.UsingGamepad;
+        var any = messaging;
         foreach (var hint in _hints)
         {
-            Show(hint.Item, !messaging && !(hint.KeyboardOnly && gamepad) && (hint.Visible == null || hint.Visible()));
+            var visible = !messaging && !(hint.KeyboardOnly && gamepad) && (hint.Visible == null || hint.Visible());
+            Show(hint.Item, visible);
             hint.Apply();
+            any |= visible;
         }
+
+        _group.alpha = shown && any ? BottomBar.Alpha : Mathf.MoveTowards(_group.alpha, 0f, Time.unscaledDeltaTime / FadeOut);
     }
 
     private static void Show(GameObject go, bool on)
