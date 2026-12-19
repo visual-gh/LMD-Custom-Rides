@@ -5,7 +5,7 @@ reference/
 tools/
 dev-notes/
 
-# Build output (the release zip goes up as a release asset, not in the repo)
+# Build output (the DLL goes up as a release asset, not in the repo)
 bin/
 obj/
 dist/
