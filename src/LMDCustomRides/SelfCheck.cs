@@ -1,8 +1,9 @@
+#if DEBUG
 namespace LMDCustomRides;
 
 /// <summary>
-/// Checks of the data logic (ride codes, playlist text, record keys, damaged files), run on demand by the dev-only
-/// recon mod (`selfcheck`); touches no player data (a damaged file is made in the temp folder).
+/// Checks of the data logic (ride codes, playlist text, record keys, damaged files). Debug builds only. They touch no player data:
+/// the damaged file is made in the temp folder.
 /// </summary>
 internal static class SelfCheck
 {
@@ -69,3 +70,4 @@ internal static class SelfCheck
         return failed.Count == 0 ? $"selfcheck: all {count} passed" : "selfcheck FAILED: " + string.Join("; ", failed);
     }
 }
+#endif
