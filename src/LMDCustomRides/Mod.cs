@@ -5,14 +5,14 @@ using LMDCustomRides.Ui.Pages;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(LMDCustomRides.Mod), "LMD Custom Rides", LMDCustomRides.Mod.Version, "LMD Custom Rides")]
+[assembly: MelonInfo(typeof(LMDCustomRides.Mod), "LMD Custom Rides", LMDCustomRides.Mod.Version, "Visual")]
 [assembly: MelonGame("Megagon Industries", "Lonely Mountains: Downhill")]
 
 namespace LMDCustomRides;
 
 public class Mod : MelonMod
 {
-    public const string Version = "1.0.0";
+    public const string Version = "1.1.0";
 
     internal static MelonLogger.Instance Log { get; private set; }
 
